@@ -29,6 +29,7 @@ export const PHOTOS_PATH = `${ROOT_PATH}/photos`;
 export const VIDEOS_PATH = `${ROOT_PATH}/videos`;
 export const MEDIA_PATH = `${ROOT_PATH}/media`;
 export const ANALYTICS_PATH = `${ROOT_PATH}/analytics`;
+export const BACKUP_PHOTOS_PATH = `${ROOT_PATH}/backup/defaultPhotos`;
 export const MAX_MEDIA_BYTES = 10 * 1024 * 1024; // 10 MB raw (~13.3 MB base64, safe under RTDB 16 MB limit)
 
 export const app = initializeApp(FIREBASE_CONFIG);
@@ -576,6 +577,35 @@ export async function setGiftClosedState(enabled, title, message) {
     title: title || DEFAULT_CONFIG.giftClosed.title,
     message: message || DEFAULT_CONFIG.giftClosed.message
   });
+}
+
+export async function restoreDefaultGiftData() {
+  const defaults = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  await saveConfig(defaults);
+  await Promise.allSettled([
+    remove(ref(db, `${MEDIA_PATH}/music`)),
+    remove(ref(db, `${MEDIA_PATH}/heroVideo`))
+  ]);
+  try {
+    const backupSnap = await get(ref(db, BACKUP_PHOTOS_PATH));
+    if (backupSnap.exists()) {
+      const backupPhotos = backupSnap.val();
+      if (backupPhotos && typeof backupPhotos === "object") {
+        const updates = {};
+        Object.entries(backupPhotos).forEach(([id, photo]) => {
+          if (photo && typeof photo === "object") {
+            updates[`${PHOTOS_PATH}/${id}`] = photo;
+          }
+        });
+        if (Object.keys(updates).length > 0) {
+          await update(ref(db), updates);
+        }
+      }
+    }
+  } catch (_) {
+    // Keep config restore successful even if backup photos read fails
+  }
+  return defaults;
 }
 
 export function compressImageFile(file, maxDim = 1080, quality = 0.82) {

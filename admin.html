@@ -1049,10 +1049,11 @@
             <span class="win7-crumb-active" id="crumbCurrent">عام</span>
           </div>
           <div class="win7-toolbar-actions">
-            <button class="w7-btn w7-btn--danger" id="btnQuickLock" type="button">قفل الهدية</button>
+            <button class="w7-btn" id="btnRestoreDefaults" type="button" disabled>استعادة الأساسي</button>
+            <button class="w7-btn w7-btn--danger" id="btnQuickLock" type="button" disabled>قفل الهدية</button>
             <a class="w7-btn" href="/" target="_blank" rel="noopener">معاينة</a>
             <button class="w7-btn" id="btnReload" type="button">تحديث</button>
-            <button class="w7-btn w7-btn--primary" id="btnSaveAll" type="button">حفظ</button>
+            <button class="w7-btn w7-btn--primary" id="btnSaveAll" type="button" disabled>حفظ</button>
           </div>
         </div>
 
@@ -1209,6 +1210,13 @@
                     <label class="w7-label" for="fStartDay">اليوم</label>
                     <input class="w7-input" id="fStartDay" type="number" min="1" max="31" dir="ltr">
                   </div>
+                </div>
+              </div>
+
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">البيانات الأساسية</span>
+                  <button class="w7-btn" id="btnRestoreDefaultsInline" type="button" disabled>استعادة الأساسي</button>
                 </div>
               </div>
             </section>
@@ -1635,6 +1643,7 @@
       subscribeAnalytics,
       clearAnalytics,
       setGiftClosedState,
+      restoreDefaultGiftData,
       saveConfig,
       savePhotoItem,
       deletePhotoItem,
@@ -2443,6 +2452,10 @@
     });
 
     $("btnQuickLock").addEventListener("click", async () => {
+      if (!state.loaded) {
+        showToast("انتظر تحميل البيانات");
+        return;
+      }
       const nextState = !$("fGiftClosed").checked;
       const title = $("fClosedTitle").value.trim() || "الهدية مقفولة 🔒";
       const message = $("fClosedMsg").value.trim();
@@ -2534,10 +2547,50 @@
     });
 
     /* ======================================================================
-       SAVE ALL CONFIG TO FIREBASE
+       RESTORE DEFAULT GIFT DATA
        ====================================================================== */
     const btnSaveAll = $("btnSaveAll");
+    const btnRestoreDefaults = $("btnRestoreDefaults");
+    const btnRestoreDefaultsInline = $("btnRestoreDefaultsInline");
+
+    function triggerRestoreDefaults() {
+      if (!state.loaded) {
+        showToast("انتظر تحميل البيانات");
+        return;
+      }
+      askConfirm("استعادة البيانات الأساسية؟", async () => {
+        try {
+          btnRestoreDefaults.disabled = true;
+          btnRestoreDefaultsInline.disabled = true;
+          btnSaveAll.disabled = true;
+          setStatus("جاري الاستعادة...", "busy");
+          const restored = await restoreDefaultGiftData();
+          state.cfg = mergeConfig(restored);
+          populateForm(state.cfg);
+          setStatus("متصل");
+          showToast("تمت الاستعادة");
+        } catch (_) {
+          setStatus("خطأ في الاستعادة", "err");
+          showToast("فشل الاستعادة");
+        } finally {
+          btnRestoreDefaults.disabled = false;
+          btnRestoreDefaultsInline.disabled = false;
+          btnSaveAll.disabled = false;
+        }
+      });
+    }
+
+    btnRestoreDefaults.addEventListener("click", triggerRestoreDefaults);
+    btnRestoreDefaultsInline.addEventListener("click", triggerRestoreDefaults);
+
+    /* ======================================================================
+       SAVE ALL CONFIG TO FIREBASE
+       ====================================================================== */
     btnSaveAll.addEventListener("click", async () => {
+      if (!state.loaded) {
+        showToast("انتظر تحميل البيانات");
+        return;
+      }
       try {
         btnSaveAll.disabled = true;
         setStatus("جاري الحفظ...", "busy");
@@ -2569,6 +2622,10 @@
           adminSkeleton.hidden = true;
           selectTab(state.activeTab);
           populateForm(cfg);
+          btnSaveAll.disabled = false;
+          $("btnQuickLock").disabled = false;
+          btnRestoreDefaults.disabled = false;
+          btnRestoreDefaultsInline.disabled = false;
           setStatus("متصل");
         }
       },
