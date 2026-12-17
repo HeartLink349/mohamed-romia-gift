@@ -24,6 +24,9 @@ export const FIREBASE_CONFIG = {
 export const ROOT_PATH = "mohamedRomia";
 export const CONFIG_PATH = `${ROOT_PATH}/config`;
 export const PHOTOS_PATH = `${ROOT_PATH}/photos`;
+export const VIDEOS_PATH = `${ROOT_PATH}/videos`;
+export const MEDIA_PATH = `${ROOT_PATH}/media`;
+export const MAX_MEDIA_BYTES = 10 * 1024 * 1024; // 10 MB raw (~13.3 MB base64, safe under RTDB 16 MB limit)
 
 export const app = initializeApp(FIREBASE_CONFIG);
 export const db = getDatabase(app);
@@ -385,6 +388,96 @@ export async function reorderPhotos(orderedIds) {
     updates[`${PHOTOS_PATH}/${id}/order`] = idx;
   });
   await update(ref(db), updates);
+}
+
+export function normalizeVideosMap(raw) {
+  if (!raw || typeof raw !== "object") return [];
+  return Object.entries(raw)
+    .map(([key, val]) => {
+      if (!val || typeof val !== "object") return null;
+      return {
+        id: val.id || key,
+        order: typeof val.order === "number" ? val.order : 9999,
+        url: val.url || "",
+        name: val.name || ""
+      };
+    })
+    .filter((item) => item && item.url)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function subscribeVideos(cb, onErr) {
+  return onValue(
+    ref(db, VIDEOS_PATH),
+    (snap) => cb(snap.exists() ? normalizeVideosMap(snap.val()) : []),
+    (err) => {
+      if (typeof onErr === "function") onErr(err);
+    }
+  );
+}
+
+export async function saveVideoItem(video) {
+  const id = video.id || ("v_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
+  const payload = {
+    id,
+    order: typeof video.order === "number" ? video.order : Date.now(),
+    url: video.url,
+    name: video.name || "",
+    updatedAt: Date.now()
+  };
+  await set(ref(db, `${VIDEOS_PATH}/${id}`), payload);
+  return payload;
+}
+
+export async function deleteVideoItem(id) {
+  await remove(ref(db, `${VIDEOS_PATH}/${id}`));
+}
+
+export async function reorderVideos(orderedIds) {
+  const updates = {};
+  orderedIds.forEach((id, idx) => {
+    updates[`${VIDEOS_PATH}/${id}/order`] = idx;
+  });
+  await update(ref(db), updates);
+}
+
+export function subscribeMediaSlot(slot, cb, onErr) {
+  return onValue(
+    ref(db, `${MEDIA_PATH}/${slot}`),
+    (snap) => cb(snap.exists() ? snap.val() : null),
+    (err) => {
+      if (typeof onErr === "function") onErr(err);
+    }
+  );
+}
+
+export async function saveMediaSlot(slot, dataUrl, name = "") {
+  await set(ref(db, `${MEDIA_PATH}/${slot}`), {
+    url: dataUrl,
+    name,
+    updatedAt: Date.now()
+  });
+}
+
+export async function clearMediaSlot(slot) {
+  await remove(ref(db, `${MEDIA_PATH}/${slot}`));
+}
+
+export function readFileAsDataUrl(file, maxBytes = MAX_MEDIA_BYTES) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      reject(new Error("لا يوجد ملف"));
+      return;
+    }
+    if (file.size > maxBytes) {
+      reject(new Error("SIZE_LIMIT"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("فشل قراءة الملف"));
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
 }
 
 export function compressImageFile(file, maxDim = 1080, quality = 0.82) {

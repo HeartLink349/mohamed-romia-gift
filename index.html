@@ -1603,7 +1603,9 @@
       mergeConfig,
       applyThemeToDocument,
       subscribeConfig,
-      subscribePhotos
+      subscribePhotos,
+      subscribeVideos,
+      subscribeMediaSlot
     } from "./firebase-data.js";
 
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1611,6 +1613,9 @@
 
     let LIVE_CONFIG = mergeConfig(DEFAULT_CONFIG);
     let LIVE_PHOTOS = [];
+    let LIVE_VIDEOS = [];
+    let CUSTOM_MUSIC = null;
+    let CUSTOM_HERO_VIDEO = null;
     let photosLoaded = false;
     let bootCompleted = false;
     let searchStarted = false;
@@ -1701,15 +1706,7 @@
       document.getElementById("heroLoveLine").textContent = cfg.hero.loveLine || "";
       btnEnterContent.textContent = cfg.hero.buttonText || "دوسي هنا 🙈";
 
-      const vidUrl = (cfg.hero.videoUrl || "").trim();
-      if (vidUrl && heroBgVideo.dataset.loadedSrc !== vidUrl) {
-        heroBgVideo.dataset.loadedSrc = vidUrl;
-        heroBgVideo.src = vidUrl;
-        heroBgVideo.load();
-      } else if (!vidUrl) {
-        heroBgVideo.classList.remove("is-ready");
-        heroBgVideo.removeAttribute("src");
-      }
+      syncHeroVideoSource();
 
       // Counter
       const counterSection = document.getElementById("counterSection");
@@ -1748,12 +1745,9 @@
       document.getElementById("photosTitle").textContent = cfg.sections.photosTitle || "";
       syncPhotosVisibility();
 
-      // Optional Videos section
-      const videosList = Array.isArray(cfg.videos) ? cfg.videos.filter((v) => v && v.url) : [];
-      const videosSection = document.getElementById("videosSection");
-      videosSection.hidden = cfg.sections.videosEnabled === false || videosList.length === 0;
+      // Optional Videos section (synced from /videos + fallback config videos)
       document.getElementById("videosTitle").textContent = cfg.sections.videosTitle || "";
-      renderVideos(videosList);
+      syncVideosSection();
 
       // Finale + Final Letter
       const finaleOn = cfg.sections.finaleEnabled !== false;
@@ -1779,9 +1773,32 @@
         letterBody.appendChild(p);
       });
 
-      // Music URL
-      const musicUrl = (cfg.music && cfg.music.url || "").trim();
-      if (cfg.music && cfg.music.enabled !== false && musicUrl) {
+      syncMusicSource();
+
+      if (contentEntered) observeNewReveals();
+    }
+
+    function syncHeroVideoSource() {
+      const vidUrl = (CUSTOM_HERO_VIDEO && CUSTOM_HERO_VIDEO.url) || (LIVE_CONFIG.hero.videoUrl || "").trim();
+      if (vidUrl && heroBgVideo.dataset.loadedSrc !== vidUrl) {
+        heroBgVideo.dataset.loadedSrc = vidUrl;
+        heroBgVideo.src = vidUrl;
+        heroBgVideo.load();
+        if (heroEntered && !contentEntered) {
+          heroBgVideo.muted = true;
+          const vp = heroBgVideo.play();
+          if (vp && typeof vp.catch === "function") vp.catch(() => {});
+        }
+      } else if (!vidUrl) {
+        heroBgVideo.dataset.loadedSrc = "";
+        heroBgVideo.classList.remove("is-ready");
+        heroBgVideo.removeAttribute("src");
+      }
+    }
+
+    function syncMusicSource() {
+      const musicUrl = (CUSTOM_MUSIC && CUSTOM_MUSIC.url) || ((LIVE_CONFIG.music && LIVE_CONFIG.music.url) || "").trim();
+      if (LIVE_CONFIG.music && LIVE_CONFIG.music.enabled !== false && musicUrl) {
         if (bgMusic.dataset.loadedSrc !== musicUrl) {
           const wasPlaying = !bgMusic.paused;
           bgMusic.dataset.loadedSrc = musicUrl;
@@ -1792,7 +1809,15 @@
         if (!bgMusic.paused) bgMusic.pause();
         musicFab.hidden = true;
       }
+    }
 
+    function syncVideosSection() {
+      const list = LIVE_VIDEOS.length
+        ? LIVE_VIDEOS
+        : (Array.isArray(LIVE_CONFIG.videos) ? LIVE_CONFIG.videos.filter((v) => v && v.url) : []);
+      const videosSection = document.getElementById("videosSection");
+      videosSection.hidden = LIVE_CONFIG.sections.videosEnabled === false || list.length === 0;
+      renderVideos(list);
       if (contentEntered) observeNewReveals();
     }
 
@@ -2561,7 +2586,8 @@
     let fadeRaf = null;
 
     function revealMusicButton() {
-      if (LIVE_CONFIG.music && LIVE_CONFIG.music.enabled !== false && LIVE_CONFIG.music.url) {
+      const hasUrl = Boolean((CUSTOM_MUSIC && CUSTOM_MUSIC.url) || (LIVE_CONFIG.music && LIVE_CONFIG.music.url));
+      if (LIVE_CONFIG.music && LIVE_CONFIG.music.enabled !== false && hasUrl) {
         musicFab.hidden = false;
       }
     }
@@ -2732,6 +2758,27 @@
       (photos) => renderPhotos(photos),
       () => renderPhotos([])
     );
+
+    subscribeVideos(
+      (videos) => {
+        LIVE_VIDEOS = videos;
+        syncVideosSection();
+      },
+      () => {
+        LIVE_VIDEOS = [];
+        syncVideosSection();
+      }
+    );
+
+    subscribeMediaSlot("music", (slot) => {
+      CUSTOM_MUSIC = slot;
+      syncMusicSource();
+    });
+
+    subscribeMediaSlot("heroVideo", (slot) => {
+      CUSTOM_HERO_VIDEO = slot;
+      syncHeroVideoSource();
+    });
   </script>
 </body>
 </html>
