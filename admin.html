@@ -847,6 +847,128 @@
       100% { transform: translateX(-130%); }
     }
 
+    /* Win7 Analytics Summary & Details Table */
+    .w7-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .w7-stat-box {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2F7FC 100%);
+      border: 1px solid #C8D7E8;
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .w7-stat-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--w7-muted);
+    }
+
+    .w7-stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--w7-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .w7-stat-val--sm {
+      font-size: 13px;
+      color: #1B2D45;
+    }
+
+    .w7-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #C8D7E8;
+      border-radius: 3px;
+      background: #FFFFFF;
+    }
+
+    .w7-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .w7-table th {
+      text-align: start;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #F8FBFF 0%, #E7EFF9 100%);
+      border-bottom: 1px solid #C4D4E6;
+      color: #213B5C;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .w7-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #EDF2F8;
+      color: #1F2E40;
+      white-space: nowrap;
+    }
+
+    .w7-table tr:nth-child(even) td {
+      background: #F9FBFE;
+    }
+
+    .w7-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .w7-badge--open { background: #E3F6E8; color: #19692C; border: 1px solid #A7DDB4; }
+    .w7-badge--closed { background: #FCE6E6; color: #961C22; border: 1px solid #E9B0B2; }
+    .w7-badge--info { background: #E6F1FD; color: #174B87; border: 1px solid #B5D2F4; }
+
+    /* HeartLink Credit on Windows 7 Taskbar */
+    .heartlink-credit {
+      position: fixed;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      z-index: 99999;
+      text-decoration: none;
+      direction: ltr;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      transition: 0.25s ease;
+    }
+
+    .heartlink-credit:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    @media (max-width: 480px) {
+      .heartlink-credit {
+        font-size: 10px;
+        bottom: 6px;
+        padding: 5px 10px;
+      }
+      .w7-stats-row { grid-template-columns: 1fr; }
+    }
+
     /* Win7 Tray Toast Notification */
     .w7-toast {
       position: fixed;
@@ -927,6 +1049,7 @@
             <span class="win7-crumb-active" id="crumbCurrent">عام</span>
           </div>
           <div class="win7-toolbar-actions">
+            <button class="w7-btn w7-btn--danger" id="btnQuickLock" type="button">قفل الهدية</button>
             <a class="w7-btn" href="/" target="_blank" rel="noopener">معاينة</a>
             <button class="w7-btn" id="btnReload" type="button">تحديث</button>
             <button class="w7-btn w7-btn--primary" id="btnSaveAll" type="button">حفظ</button>
@@ -972,6 +1095,10 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               <span>الميديا</span>
             </button>
+            <button class="win7-nav-item" type="button" data-tab="analytics">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>الإحصائيات</span>
+            </button>
           </nav>
 
           <!-- Workspace Content -->
@@ -998,6 +1125,26 @@
 
             <!-- TAB 1: GENERAL -->
             <section class="win7-panel" id="panel-general">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">حالة الهدية</span>
+                  <div class="w7-row-actions">
+                    <span class="w7-badge w7-badge--open" id="giftStateBadge">مفتوحة</span>
+                    <label class="w7-check"><input id="fGiftClosed" type="checkbox"><span>قفل الهدية</span></label>
+                  </div>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fClosedTitle">عنوان القفل</label>
+                    <input class="w7-input" id="fClosedTitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fClosedMsg">نص القفل</label>
+                    <input class="w7-input" id="fClosedMsg" type="text">
+                  </div>
+                </div>
+              </div>
+
               <div class="w7-group">
                 <div class="w7-group-head">
                   <span class="w7-group-title">الموقع والبداية</span>
@@ -1348,6 +1495,44 @@
                 <div class="w7-photos-grid" id="videosEditorList"></div>
               </div>
             </section>
+
+            <!-- TAB 10: ANALYTICS -->
+            <section class="win7-panel" id="panel-analytics">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الإحصائيات</span>
+                  <button class="w7-btn w7-btn--danger w7-btn--sm" id="btnResetAnalytics" type="button">تصفير</button>
+                </div>
+                <div class="w7-stats-row">
+                  <div class="w7-stat-box">
+                    <span class="w7-stat-label">مرات الفتح</span>
+                    <span class="w7-stat-val" id="statTotalVisits" dir="ltr">0</span>
+                  </div>
+                  <div class="w7-stat-box">
+                    <span class="w7-stat-label">دخلت الهدية</span>
+                    <span class="w7-stat-val" id="statEnteredCount" dir="ltr">0</span>
+                  </div>
+                  <div class="w7-stat-box">
+                    <span class="w7-stat-label">آخر دخول</span>
+                    <span class="w7-stat-val w7-stat-val--sm" id="statLastVisit" dir="ltr">—</span>
+                  </div>
+                </div>
+                <div class="w7-table-wrap">
+                  <table class="w7-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>الوقت</th>
+                        <th>الجهاز</th>
+                        <th>الحالة</th>
+                      </tr>
+                    </thead>
+                    <tbody id="visitsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
           </main>
         </div>
 
@@ -1435,6 +1620,10 @@
   <!-- Win7 Toast -->
   <div class="w7-toast" id="w7Toast" role="status" aria-live="polite"></div>
 
+  <a href="https://heartlinkeg.com/" target="_blank" rel="noopener" class="heartlink-credit">
+    Made with ❤️ by HeartLink
+  </a>
+
   <script type="module">
     import {
       THEME_PRESETS,
@@ -1443,6 +1632,9 @@
       subscribePhotos,
       subscribeVideos,
       subscribeMediaSlot,
+      subscribeAnalytics,
+      clearAnalytics,
+      setGiftClosedState,
       saveConfig,
       savePhotoItem,
       deletePhotoItem,
@@ -1465,7 +1657,8 @@
       photos: "الصور",
       letter: "الرسالة النهائية",
       colors: "الألوان",
-      media: "الميديا"
+      media: "الميديا",
+      analytics: "الإحصائيات"
     };
 
     const COLOR_FIELDS = [
@@ -1488,6 +1681,7 @@
       cfg: mergeConfig(null),
       photos: [],
       videos: [],
+      analytics: { totalVisits: 0, lastVisitAt: null, visits: [] },
       customMusic: null,
       customHeroVideo: null,
       editingPhotoId: null,
@@ -1564,7 +1758,29 @@
        ====================================================================== */
     const $ = (id) => document.getElementById(id);
 
+    function syncGiftStateUI(closed) {
+      const badge = $("giftStateBadge");
+      const quickBtn = $("btnQuickLock");
+      if (badge) {
+        badge.textContent = closed ? "مقفولة" : "مفتوحة";
+        badge.className = "w7-badge " + (closed ? "w7-badge--closed" : "w7-badge--open");
+      }
+      if (quickBtn) {
+        quickBtn.textContent = closed ? "فتح الهدية" : "قفل الهدية";
+        quickBtn.className = "w7-btn " + (closed ? "w7-btn--primary" : "w7-btn--danger");
+      }
+    }
+
+    function updateStatusMeta() {
+      statusMeta.textContent = `الزيارات: ${state.analytics.totalVisits} · الصور: ${state.photos.length}`;
+    }
+
     function populateForm(cfg) {
+      $("fGiftClosed").checked = Boolean(cfg.giftClosed && cfg.giftClosed.enabled);
+      $("fClosedTitle").value = (cfg.giftClosed && cfg.giftClosed.title) || "الهدية مقفولة 🔒";
+      $("fClosedMsg").value = (cfg.giftClosed && cfg.giftClosed.message) || "";
+      syncGiftStateUI($("fGiftClosed").checked);
+
       $("fPageTitle").value = cfg.meta.pageTitle || "";
       $("fHeroYear").value = cfg.hero.year || "";
       $("fHeroBtn").value = cfg.hero.buttonText || "";
@@ -1634,6 +1850,11 @@
 
     function collectFormIntoState() {
       const c = state.cfg;
+      c.giftClosed = {
+        enabled: $("fGiftClosed").checked,
+        title: $("fClosedTitle").value.trim() || "الهدية مقفولة 🔒",
+        message: $("fClosedMsg").value.trim()
+      };
       c.meta.pageTitle = $("fPageTitle").value.trim();
       c.meta.themeColor = c.theme.pinkBg2 || "#FCE4EC";
       c.hero.year = $("fHeroYear").value.trim();
@@ -2021,7 +2242,7 @@
     function renderPhotosAdmin() {
       const grid = $("photosAdminGrid");
       grid.textContent = "";
-      statusMeta.textContent = `الصور: ${state.photos.length}`;
+      updateStatusMeta();
 
       state.photos.forEach((photo, idx) => {
         const card = document.createElement("article");
@@ -2215,6 +2436,104 @@
     });
 
     /* ======================================================================
+       GIFT LOCK QUICK TOGGLE & ANALYTICS RENDERER
+       ====================================================================== */
+    $("fGiftClosed").addEventListener("change", () => {
+      syncGiftStateUI($("fGiftClosed").checked);
+    });
+
+    $("btnQuickLock").addEventListener("click", async () => {
+      const nextState = !$("fGiftClosed").checked;
+      const title = $("fClosedTitle").value.trim() || "الهدية مقفولة 🔒";
+      const message = $("fClosedMsg").value.trim();
+      try {
+        $("btnQuickLock").disabled = true;
+        setStatus("جاري الحفظ...", "busy");
+        await setGiftClosedState(nextState, title, message);
+        $("fGiftClosed").checked = nextState;
+        state.cfg.giftClosed = { enabled: nextState, title, message };
+        syncGiftStateUI(nextState);
+        setStatus("متصل");
+        showToast(nextState ? "تم قفل الهدية" : "تم فتح الهدية");
+      } catch (_) {
+        setStatus("خطأ", "err");
+        showToast("فشل التحديث");
+      } finally {
+        $("btnQuickLock").disabled = false;
+      }
+    });
+
+    function formatVisitParts(ts) {
+      if (!ts) return { date: "—", time: "—" };
+      const d = new Date(ts);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      let h = d.getHours();
+      const ampm = h >= 12 ? "م" : "ص";
+      h = h % 12 || 12;
+      const hh = String(h).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      return {
+        date: `${dd}/${mm}/${yyyy}`,
+        time: `${hh}:${mi}:${ss} ${ampm}`
+      };
+    }
+
+    function renderAnalytics() {
+      const a = state.analytics;
+      $("statTotalVisits").textContent = String(a.totalVisits || 0);
+      const enteredCount = (a.visits || []).filter((v) => v.entered).length;
+      $("statEnteredCount").textContent = String(enteredCount);
+      if (a.lastVisitAt) {
+        const last = formatVisitParts(a.lastVisitAt);
+        $("statLastVisit").textContent = `${last.date} — ${last.time}`;
+      } else {
+        $("statLastVisit").textContent = "—";
+      }
+
+      const tbody = $("visitsTableBody");
+      tbody.textContent = "";
+      if (!a.visits || a.visits.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="5" style="text-align:center;color:#6E8096;padding:16px;">لا توجد زيارات بعد</td>`;
+        tbody.appendChild(tr);
+      } else {
+        a.visits.forEach((v, idx) => {
+          const parts = formatVisitParts(v.at);
+          const tr = document.createElement("tr");
+          const statusHtml = v.entered
+            ? `<span class="w7-badge w7-badge--open">دخلت الهدية</span>`
+            : `<span class="w7-badge w7-badge--info">فتح الرابط</span>`;
+          tr.innerHTML = `
+            <td dir="ltr">${a.visits.length - idx}</td>
+            <td dir="ltr">${parts.date}</td>
+            <td dir="ltr">${parts.time}</td>
+            <td dir="ltr">${v.device || "جهاز"}</td>
+            <td>${statusHtml}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+      updateStatusMeta();
+    }
+
+    $("btnResetAnalytics").addEventListener("click", () => {
+      askConfirm("تصفير سجل الزيارات؟", async () => {
+        try {
+          setStatus("جاري التصفير...", "busy");
+          await clearAnalytics();
+          setStatus("متصل");
+          showToast("تم التصفير");
+        } catch (_) {
+          setStatus("خطأ", "err");
+          showToast("فشل التصفير");
+        }
+      });
+    });
+
+    /* ======================================================================
        SAVE ALL CONFIG TO FIREBASE
        ====================================================================== */
     const btnSaveAll = $("btnSaveAll");
@@ -2288,6 +2607,14 @@
       state.customHeroVideo = slot;
       syncMediaPreviews();
     });
+
+    subscribeAnalytics(
+      (data) => {
+        state.analytics = data;
+        renderAnalytics();
+      },
+      () => {}
+    );
   </script>
 </body>
 </html>

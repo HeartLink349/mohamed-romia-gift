@@ -4,9 +4,11 @@ import {
   ref,
   get,
   set,
+  push,
   update,
   remove,
-  onValue
+  onValue,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
 
@@ -26,6 +28,7 @@ export const CONFIG_PATH = `${ROOT_PATH}/config`;
 export const PHOTOS_PATH = `${ROOT_PATH}/photos`;
 export const VIDEOS_PATH = `${ROOT_PATH}/videos`;
 export const MEDIA_PATH = `${ROOT_PATH}/media`;
+export const ANALYTICS_PATH = `${ROOT_PATH}/analytics`;
 export const MAX_MEDIA_BYTES = 10 * 1024 * 1024; // 10 MB raw (~13.3 MB base64, safe under RTDB 16 MB limit)
 
 export const app = initializeApp(FIREBASE_CONFIG);
@@ -128,6 +131,11 @@ export const DEFAULT_CONFIG = {
   meta: {
     pageTitle: "HeartLink | New Year 2027 – MOHAMED & ROMIA ❤️",
     themeColor: "#FCE4EC"
+  },
+  giftClosed: {
+    enabled: false,
+    title: "الهدية مقفولة 🔒",
+    message: "تم إغلاق هذه الهدية مؤقتًا"
   },
   lock: {
     enabled: false,
@@ -255,6 +263,7 @@ export function mergeConfig(remote) {
   };
   return {
     meta: { ...DEFAULT_CONFIG.meta, ...(r.meta || {}) },
+    giftClosed: { ...DEFAULT_CONFIG.giftClosed, ...(r.giftClosed || {}) },
     lock: { ...DEFAULT_CONFIG.lock, ...(r.lock || {}) },
     search: { ...DEFAULT_CONFIG.search, ...(r.search || {}) },
     hero: { ...DEFAULT_CONFIG.hero, ...(r.hero || {}) },
@@ -477,6 +486,95 @@ export function readFileAsDataUrl(file, maxBytes = MAX_MEDIA_BYTES) {
     reader.onerror = () => reject(new Error("فشل قراءة الملف"));
     reader.onload = () => resolve(reader.result);
     reader.readAsDataURL(file);
+  });
+}
+
+function detectDeviceLabel() {
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  if (/iPhone/i.test(ua)) return "iPhone";
+  if (/iPad/i.test(ua)) return "iPad";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Macintosh|Mac OS/i.test(ua)) return "Mac";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "جهاز";
+}
+
+export async function recordVisit() {
+  const now = Date.now();
+  const device = detectDeviceLabel();
+  const screenSize =
+    typeof window !== "undefined" && window.screen
+      ? `${window.screen.width}×${window.screen.height}`
+      : "";
+
+  let visitKey = null;
+  try {
+    await runTransaction(ref(db, `${ANALYTICS_PATH}/totalVisits`), (cur) =>
+      typeof cur === "number" ? cur + 1 : 1
+    );
+    await set(ref(db, `${ANALYTICS_PATH}/lastVisitAt`), now);
+    const visitRef = push(ref(db, `${ANALYTICS_PATH}/visits`));
+    visitKey = visitRef.key;
+    await set(visitRef, {
+      at: now,
+      device,
+      screen: screenSize,
+      entered: false
+    });
+  } catch (_) {
+    // Never block gift experience if analytics write fails
+  }
+
+  return {
+    visitKey,
+    markEntered: async () => {
+      if (!visitKey) return;
+      try {
+        await update(ref(db, `${ANALYTICS_PATH}/visits/${visitKey}`), {
+          entered: true,
+          enteredAt: Date.now()
+        });
+      } catch (_) {}
+    }
+  };
+}
+
+export function subscribeAnalytics(cb, onErr) {
+  return onValue(
+    ref(db, ANALYTICS_PATH),
+    (snap) => {
+      const val = snap.exists() ? snap.val() : {};
+      const visitsObj = val && val.visits && typeof val.visits === "object" ? val.visits : {};
+      const visits = Object.entries(visitsObj)
+        .map(([id, item]) => (item && typeof item === "object" ? { id, ...item } : null))
+        .filter(Boolean)
+        .sort((a, b) => (b.at || 0) - (a.at || 0));
+      cb({
+        totalVisits: typeof val.totalVisits === "number" ? val.totalVisits : visits.length,
+        lastVisitAt: val.lastVisitAt || (visits[0] ? visits[0].at : null),
+        visits
+      });
+    },
+    (err) => {
+      if (typeof onErr === "function") onErr(err);
+    }
+  );
+}
+
+export async function clearAnalytics() {
+  await set(ref(db, ANALYTICS_PATH), {
+    totalVisits: 0,
+    lastVisitAt: null,
+    visits: null
+  });
+}
+
+export async function setGiftClosedState(enabled, title, message) {
+  await set(ref(db, `${CONFIG_PATH}/giftClosed`), {
+    enabled: Boolean(enabled),
+    title: title || DEFAULT_CONFIG.giftClosed.title,
+    message: message || DEFAULT_CONFIG.giftClosed.message
   });
 }
 
