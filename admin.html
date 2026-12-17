@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#144D85">
+  <title>لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       AUTHENTIC WINDOWS 7 AERO GLASS CONTROL PANEL UI
+       ======================================================================== */
+    :root {
+      --w7-blue: #003399;
+      --w7-blue-mid: #1E5BB8;
+      --w7-border: #B8C7D9;
+      --w7-input-border: #ABADB3;
+      --w7-focus: #3C7FB1;
+      --w7-surface: #F7F9FC;
+      --w7-sidebar: #EEF3FA;
+      --w7-ink: #1B2430;
+      --w7-muted: #536273;
+      --w7-danger: #B81D24;
+      --font-ui: "Segoe UI", "Cairo", Tahoma, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      color: var(--w7-ink);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* Windows 7 Harmony Desktop Wallpaper */
+    .win7-desktop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 54px;
+      background:
+        radial-gradient(ellipse 90% 65% at 72% 18%, rgba(126, 212, 255, 0.52) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 55% at 22% 82%, rgba(36, 152, 224, 0.48) 0%, transparent 60%),
+        radial-gradient(circle at 50% 48%, rgba(76, 179, 240, 0.34) 0%, transparent 56%),
+        linear-gradient(135deg, #072247 0%, #0E437D 38%, #1C74BA 72%, #0B3566 100%);
+      overflow: hidden;
+    }
+
+    .win7-desktop::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        linear-gradient(122deg, transparent 36%, rgba(255, 255, 255, 0.13) 47%, rgba(164, 232, 255, 0.16) 51%, transparent 61%),
+        linear-gradient(134deg, transparent 48%, rgba(255, 255, 255, 0.08) 54%, transparent 63%);
+    }
+
+    .win7-desktop.is-max {
+      padding: 0 0 42px;
+    }
+
+    /* Translucent Aero Glass Window Frame */
+    .win7-window {
+      position: relative;
+      z-index: 2;
+      width: min(1160px, 100%);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      padding: 0 7px 7px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(196, 226, 250, 0.52) 22px, rgba(145, 198, 238, 0.44) 100%);
+      backdrop-filter: blur(18px) saturate(185%);
+      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      border: 1px solid rgba(11, 37, 69, 0.68);
+      box-shadow:
+        0 24px 62px rgba(0, 12, 32, 0.58),
+        0 4px 14px rgba(0, 12, 32, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+      overflow: hidden;
+      transition: width 0.2s ease, border-radius 0.2s ease;
+    }
+
+    .win7-window.is-min {
+      opacity: 0;
+      transform: translateY(30px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .win7-desktop.is-max .win7-window {
+      width: 100%;
+      border-radius: 0;
+      padding: 0;
+      border-width: 0 0 1px;
+    }
+
+    /* Window Title Bar */
+    .win7-titlebar {
+      height: 33px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 4px 2px;
+      user-select: none;
+    }
+
+    .win7-title-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .win7-app-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    }
+
+    .win7-title-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0D1B2A;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Iconic Win7 Caption Buttons */
+    .win7-captions {
+      display: flex;
+      align-items: flex-start;
+      height: 21px;
+      margin-top: -12px;
+      border-radius: 0 0 5px 5px;
+      overflow: hidden;
+      border: 1px solid rgba(28, 52, 82, 0.62);
+      border-top: 0;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .win7-cap-btn {
+      width: 28px;
+      height: 20px;
+      border: 0;
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(215, 232, 248, 0.36) 49%, rgba(162, 198, 228, 0.42) 50%, rgba(190, 218, 242, 0.48) 100%);
+      color: #162B45;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .win7-cap-btn:first-child { border-inline-start: 0; }
+    .win7-cap-btn:hover {
+      background: linear-gradient(180deg, #DCF0FF 0%, #9BD1FA 49%, #5BB0F2 50%, #98D2FF 100%);
+      box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.8);
+    }
+
+    .win7-cap-btn--close {
+      width: 44px;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(70, 0, 0, 0.7);
+      background: linear-gradient(180deg, #E8968D 0%, #D9655A 49%, #C23629 50%, #D85B4F 100%);
+    }
+
+    .win7-cap-btn--close:hover {
+      background: linear-gradient(180deg, #FFA89F 0%, #F26457 49%, #DA2416 50%, #F45B4D 100%);
+      box-shadow: 0 0 8px rgba(255, 82, 68, 0.75), inset 0 0 3px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Inner Client Frame */
+    .win7-client {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+      border: 1px solid rgba(40, 72, 110, 0.56);
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.52);
+      overflow: hidden;
+    }
+
+    /* Win7 Explorer Command & Address Bar */
+    .win7-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, #F5F9FE 0%, #E4EEF9 49%, #D7E6F7 50%, #E7F0FA 100%);
+      border-bottom: 1px solid #B6C9DF;
+      flex-wrap: wrap;
+    }
+
+    .win7-breadcrumb {
+      flex: 1;
+      min-width: 180px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F5F8FC 100%);
+      border: 1px solid #A4B9D2;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+      font-size: 12.5px;
+      color: #213752;
+    }
+
+    .win7-crumb-sep { color: #7A93B2; font-size: 11px; }
+    .win7-crumb-active { font-weight: 700; color: var(--w7-blue); }
+
+    .win7-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Authentic Windows 7 Glossy Buttons */
+    .w7-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 3px 13px;
+      border-radius: 3px;
+      border: 1px solid #707070;
+      background: linear-gradient(180deg, #F3F3F3 0%, #EBEBEB 49%, #DDDDDD 50%, #CFCFCF 100%);
+      color: #161616;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .w7-btn:hover {
+      border-color: #3C7FB1;
+      background: linear-gradient(180deg, #EAF6FD 0%, #D9F0FC 49%, #BEE6FD 50%, #A7D9F5 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 3px rgba(60, 127, 177, 0.35);
+    }
+
+    .w7-btn:active {
+      border-color: #2C628B;
+      background: linear-gradient(180deg, #E5F4FC 0%, #C4E5F6 49%, #98D1EF 50%, #68B3DB 100%);
+    }
+
+    .w7-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .w7-btn--primary {
+      border-color: #2C628B;
+      background: linear-gradient(180deg, #E3F3FC 0%, #BEE4FB 49%, #8ECBF5 50%, #7AC2F3 100%);
+      color: #082747;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(105, 190, 245, 0.35);
+    }
+
+    .w7-btn--primary:hover {
+      border-color: #1A5080;
+      background: linear-gradient(180deg, #EEF8FE 0%, #CBEBFE 49%, #9BD5FA 50%, #7DC5F5 100%);
+    }
+
+    .w7-btn--danger {
+      border-color: #A63A3A;
+      background: linear-gradient(180deg, #FDF0F0 0%, #F9D9D9 49%, #F3BEBE 50%, #EAA6A6 100%);
+      color: #6B1115;
+    }
+
+    .w7-btn--danger:hover {
+      border-color: #8C1D22;
+      background: linear-gradient(180deg, #FFE8E8 0%, #F8C4C4 49%, #F09C9C 50%, #E78787 100%);
+    }
+
+    .w7-btn--sm {
+      min-height: 24px;
+      padding: 2px 9px;
+      font-size: 12px;
+    }
+
+    /* Main Split Body */
+    .win7-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Navigation Sidebar */
+    .win7-sidebar {
+      width: 205px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #F2F6FC 0%, #E9F0FA 100%);
+      border-inline-end: 1px solid #C6D5E8;
+      padding: 10px 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .win7-nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #1D324D;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .win7-nav-item:hover {
+      background: linear-gradient(180deg, #F5FAFF 0%, #E4F2FE 100%);
+      border-color: #B8D6FB;
+    }
+
+    .win7-nav-item.is-active {
+      background: linear-gradient(180deg, #DCEBFC 0%, #C1DBFC 100%);
+      border-color: #7DA2CE;
+      color: #00297A;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+
+    .win7-nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: #2B62A8;
+    }
+
+    /* Workspace Pane */
+    .win7-workspace {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      background: var(--w7-surface);
+      padding: 14px 16px 26px;
+    }
+
+    .win7-panel { display: none; }
+    .win7-panel.is-active { display: block; }
+
+    /* Win7 Group Box */
+    .w7-group {
+      background: #FFFFFF;
+      border: 1px solid #CCD8E6;
+      border-radius: 4px;
+      padding: 13px 14px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 40, 75, 0.04);
+    }
+
+    .w7-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #E3EBF4;
+    }
+
+    .w7-group-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--w7-blue);
+    }
+
+    /* Form Controls */
+    .w7-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .w7-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .w7-span-2 { grid-column: 1 / -1; }
+
+    .w7-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .w7-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2C3E55;
+    }
+
+    .w7-input,
+    .w7-textarea {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--w7-input-border);
+      border-radius: 2px;
+      background: #FFFFFF;
+      color: #141B24;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .w7-input:focus,
+    .w7-textarea:focus {
+      border-color: var(--w7-focus);
+      box-shadow: 0 0 0 2px rgba(60, 127, 177, 0.22);
+    }
+
+    .w7-textarea {
+      min-height: 70px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .w7-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1D324D;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .w7-check input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #2573C2;
+    }
+
+    /* CRUD List Items */
+    .w7-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .w7-row-card {
+      background: #F9FBFE;
+      border: 1px solid #D1DFEE;
+      border-radius: 4px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .w7-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .w7-row-index {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--w7-blue);
+    }
+
+    .w7-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Photos Grid in Admin */
+    .w7-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 11px;
+    }
+
+    .w7-photo-card {
+      background: #FFFFFF;
+      border: 1px solid #CBD8E7;
+      border-radius: 4px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .w7-photo-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #E9EFF6;
+      border: 1px solid #D3DFEC;
+    }
+
+    .w7-photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .w7-photo-caption {
+      font-size: 12.5px;
+      color: #203146;
+      min-height: 36px;
+      line-height: 1.45;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .w7-photo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    /* Color Controls */
+    .w7-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .w7-preset-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .w7-color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .w7-color-item {
+      background: #F9FBFE;
+      border: 1px solid #D4E0EE;
+      border-radius: 4px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .w7-color-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .w7-color-picker {
+      width: 34px;
+      height: 28px;
+      padding: 1px;
+      border: 1px solid #A4B2C2;
+      border-radius: 2px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .w7-color-preview {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.10);
+    }
+
+    /* Shimmer Skeleton inside Admin while Firebase loads */
+    .w7-skel {
+      position: relative;
+      overflow: hidden;
+      background: #E2EAF3;
+      border-radius: 4px;
+    }
+    .w7-skel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.85) 50%, transparent 82%);
+      animation: w7Sweep 1.25s ease-in-out infinite;
+    }
+    @keyframes w7Sweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Status Bar */
+    .win7-statusbar {
+      height: 26px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 10px;
+      background: linear-gradient(180deg, #F1F5FA 0%, #E3ECF6 100%);
+      border-top: 1px solid #C2D2E4;
+      font-size: 11.5px;
+      color: #364B66;
+    }
+
+    .w7-status-left { display: flex; align-items: center; gap: 8px; }
+    .w7-dot { width: 8px; height: 8px; border-radius: 50%; background: #2E9B47; box-shadow: 0 0 6px rgba(46, 155, 71, 0.65); }
+    .w7-dot.is-busy { background: #D9921E; box-shadow: 0 0 6px rgba(217, 146, 30, 0.65); }
+    .w7-dot.is-err { background: #C9302C; box-shadow: 0 0 6px rgba(201, 48, 44, 0.65); }
+
+    /* Classic Windows 7 Aero Taskbar */
+    .win7-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 42px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      background: linear-gradient(180deg, rgba(44, 82, 122, 0.78) 0%, rgba(15, 38, 66, 0.88) 49%, rgba(8, 25, 48, 0.92) 50%, rgba(22, 56, 92, 0.86) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.45);
+      color: #FFFFFF;
+    }
+
+    .w7-tb-start-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .w7-start-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(64, 196, 255, 0.85) 0%, transparent 55%),
+        linear-gradient(180deg, #1E6BB8 0%, #0E3A6C 100%);
+      box-shadow: 0 0 12px rgba(74, 184, 255, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .w7-orb-flag {
+      width: 15px;
+      height: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5px;
+      transform: skewX(-6deg);
+    }
+    .w7-orb-flag span:nth-child(1) { background: #F25022; border-radius: 1px; }
+    .w7-orb-flag span:nth-child(2) { background: #7FBA00; border-radius: 1px; }
+    .w7-orb-flag span:nth-child(3) { background: #00A4EF; border-radius: 1px; }
+    .w7-orb-flag span:nth-child(4) { background: #FFB900; border-radius: 1px; }
+
+    .w7-tb-pill {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(182, 222, 255, 0.22) 50%, rgba(126, 186, 236, 0.28) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .w7-tray {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Win7 Aero Modal Dialog (Photo Add/Edit & Confirm Delete) */
+    .w7-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 22, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .w7-dialog {
+      width: min(460px, 100%);
+      border-radius: 7px;
+      padding: 0 6px 6px;
+      background: linear-gradient(180deg, rgba(240, 248, 255, 0.85) 0%, rgba(162, 206, 240, 0.72) 100%);
+      backdrop-filter: blur(18px) saturate(175%);
+      border: 1px solid rgba(18, 45, 78, 0.75);
+      box-shadow: 0 22px 54px rgba(0, 12, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .w7-dialog-body {
+      background: #F7F9FC;
+      border: 1px solid rgba(40, 72, 110, 0.52);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .w7-dialog-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .w7-dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      padding: 9px 14px;
+      background: #EDF2F8;
+      border-top: 1px solid #D1DCE9;
+    }
+
+    .w7-upload-preview {
+      width: 100%;
+      max-height: 210px;
+      border-radius: 3px;
+      border: 1px solid #C6D4E4;
+      background: #E9EFF6;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Win7 Tray Toast Notification */
+    .w7-toast {
+      position: fixed;
+      bottom: 52px;
+      inset-inline-start: 16px;
+      z-index: 120;
+      padding: 8px 14px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #FFFFFA 0%, #F2F6FC 100%);
+      border: 1px solid #6E8BAE;
+      box-shadow: 0 10px 26px rgba(0, 15, 40, 0.32);
+      color: #10253F;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .w7-toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Layout for Phones & Tablets */
+    @media (max-width: 820px) {
+      .win7-desktop { padding: 6px 6px 48px; }
+      .win7-window { padding: 0 4px 4px; border-radius: 6px; }
+      .win7-body { flex-direction: column; }
+      .win7-sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-inline-end: 0;
+        border-bottom: 1px solid #C6D5E8;
+        padding: 6px;
+        gap: 4px;
+      }
+      .win7-nav-item {
+        width: auto;
+        flex-shrink: 0;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .w7-grid, .w7-grid--3 { grid-template-columns: 1fr; }
+      .win7-breadcrumb { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="win7-desktop" id="win7Desktop">
+    <div class="win7-window" role="application" aria-label="لوحة التحكم">
+      <!-- Title Bar -->
+      <header class="win7-titlebar">
+        <div class="win7-title-info">
+          <svg class="win7-app-icon" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="3" width="20" height="14" rx="2" fill="#2A7BD4" stroke="#FFFFFF" stroke-width="1.5"/>
+            <rect x="4" y="5" width="16" height="10" rx="1" fill="#89D0FF"/>
+            <path d="M8 21h8M12 17v4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="win7-title-text">لوحة التحكم — MOHAMED &amp; ROMIA</span>
+        </div>
+        <div class="win7-captions">
+          <button class="win7-cap-btn" id="btnWinMin" type="button" title="تصغير" aria-label="تصغير">—</button>
+          <button class="win7-cap-btn" id="btnWinMax" type="button" title="تكبير" aria-label="تكبير">☐</button>
+          <a class="win7-cap-btn win7-cap-btn--close" href="/" title="العودة للموقع" aria-label="إغلاق">×</a>
+        </div>
+      </header>
+
+      <!-- Inner Explorer Window -->
+      <div class="win7-client">
+        <!-- Address & Action Toolbar -->
+        <div class="win7-toolbar">
+          <div class="win7-breadcrumb">
+            <span>لوحة التحكم</span>
+            <span class="win7-crumb-sep">◂</span>
+            <span class="win7-crumb-active" id="crumbCurrent">عام</span>
+          </div>
+          <div class="win7-toolbar-actions">
+            <a class="w7-btn" href="/" target="_blank" rel="noopener">معاينة</a>
+            <button class="w7-btn" id="btnReload" type="button">تحديث</button>
+            <button class="w7-btn w7-btn--primary" id="btnSaveAll" type="button">حفظ</button>
+          </div>
+        </div>
+
+        <!-- Split Pane: Sidebar + Workspace -->
+        <div class="win7-body">
+          <nav class="win7-sidebar" id="sidebarNav" aria-label="الأقسام">
+            <button class="win7-nav-item is-active" type="button" data-tab="general">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>عام</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="intro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>الافتتاحية</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="dates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>التواريخ</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="promises">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>الوعود</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="messages">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <span>الرسائل</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="photos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>الصور</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="letter">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>الرسالة النهائية</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              <span>الألوان</span>
+            </button>
+            <button class="win7-nav-item" type="button" data-tab="media">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>الميديا</span>
+            </button>
+          </nav>
+
+          <!-- Workspace Content -->
+          <main class="win7-workspace" id="workspace">
+            <!-- Initial Shimmer Skeleton -->
+            <div id="adminSkeleton">
+              <div class="w7-group">
+                <div class="w7-skel" style="height: 18px; width: 140px; margin-bottom: 14px;"></div>
+                <div class="w7-grid">
+                  <div class="w7-skel" style="height: 36px;"></div>
+                  <div class="w7-skel" style="height: 36px;"></div>
+                  <div class="w7-skel w7-span-2" style="height: 64px;"></div>
+                </div>
+              </div>
+              <div class="w7-group">
+                <div class="w7-skel" style="height: 18px; width: 120px; margin-bottom: 14px;"></div>
+                <div class="w7-grid w7-grid--3">
+                  <div class="w7-skel" style="height: 36px;"></div>
+                  <div class="w7-skel" style="height: 36px;"></div>
+                  <div class="w7-skel" style="height: 36px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 1: GENERAL -->
+            <section class="win7-panel" id="panel-general">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الموقع والبداية</span>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field w7-span-2">
+                    <label class="w7-label" for="fPageTitle">عنوان الصفحة</label>
+                    <input class="w7-input" id="fPageTitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fHeroYear">السنة</label>
+                    <input class="w7-input" id="fHeroYear" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fHeroBtn">نص الزر</label>
+                    <input class="w7-input" id="fHeroBtn" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fName1">الاسم الأول</label>
+                    <input class="w7-input" id="fName1" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fName2">الاسم الثاني</label>
+                    <input class="w7-input" id="fName2" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fSep">الفاصل</label>
+                    <input class="w7-input" id="fSep" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field w7-span-2">
+                    <label class="w7-label" for="fHeroLine">جملة البداية</label>
+                    <textarea class="w7-textarea" id="fHeroLine"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">العداد</span>
+                  <label class="w7-check"><input id="fCounterEnabled" type="checkbox"><span>تفعيل</span></label>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fCounterTitle">العنوان</label>
+                    <input class="w7-input" id="fCounterTitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fCounterBadge">شارة التاريخ</label>
+                    <input class="w7-input" id="fCounterBadge" type="text" dir="ltr">
+                  </div>
+                </div>
+                <div class="w7-grid w7-grid--3" style="margin-top: 10px;">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fStartYear">السنة</label>
+                    <input class="w7-input" id="fStartYear" type="number" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fStartMonth">الشهر</label>
+                    <input class="w7-input" id="fStartMonth" type="number" min="1" max="12" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fStartDay">اليوم</label>
+                    <input class="w7-input" id="fStartDay" type="number" min="1" max="31" dir="ltr">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 2: INTRO & LOCK -->
+            <section class="win7-panel" id="panel-intro">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">كلمة السر</span>
+                  <label class="w7-check"><input id="fLockEnabled" type="checkbox"><span>تفعيل</span></label>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockPassword">كلمة السر</label>
+                    <input class="w7-input" id="fLockPassword" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockBadge">الشارة</label>
+                    <input class="w7-input" id="fLockBadge" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockTitle">العنوان</label>
+                    <input class="w7-input" id="fLockTitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockSubtitle">النص الفرعي</label>
+                    <input class="w7-input" id="fLockSubtitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockBtn">نص الزر</label>
+                    <input class="w7-input" id="fLockBtn" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLockErr">رسالة الخطأ</label>
+                    <input class="w7-input" id="fLockErr" type="text">
+                  </div>
+                </div>
+              </div>
+
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">شاشة البحث</span>
+                  <label class="w7-check"><input id="fSearchEnabled" type="checkbox"><span>تفعيل</span></label>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fSearchSentence">جملة البحث</label>
+                    <input class="w7-input" id="fSearchSentence" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fSearchFound">نص النتيجة</label>
+                    <input class="w7-input" id="fSearchFound" type="text">
+                  </div>
+                </div>
+                <div class="w7-grid w7-grid--3" style="margin-top: 10px;">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fWord1">كلمة 1</label>
+                    <input class="w7-input" id="fWord1" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fWordName">الاسم</label>
+                    <input class="w7-input" id="fWordName" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fWord2">كلمة 2</label>
+                    <input class="w7-input" id="fWord2" type="text">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 3: DATES -->
+            <section class="win7-panel" id="panel-dates">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">التواريخ</span>
+                  <div class="w7-row-actions">
+                    <label class="w7-check"><input id="fDatesEnabled" type="checkbox"><span>تفعيل</span></label>
+                    <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddDate" type="button">إضافة</button>
+                  </div>
+                </div>
+                <div class="w7-field" style="margin-bottom: 12px;">
+                  <label class="w7-label" for="fDatesTitle">عنوان القسم</label>
+                  <input class="w7-input" id="fDatesTitle" type="text">
+                </div>
+                <div class="w7-list" id="datesEditorList"></div>
+              </div>
+            </section>
+
+            <!-- TAB 4: PROMISES -->
+            <section class="win7-panel" id="panel-promises">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الوعود</span>
+                  <div class="w7-row-actions">
+                    <label class="w7-check"><input id="fPromisesEnabled" type="checkbox"><span>تفعيل</span></label>
+                    <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddPromise" type="button">إضافة</button>
+                  </div>
+                </div>
+                <div class="w7-field" style="margin-bottom: 12px;">
+                  <label class="w7-label" for="fPromisesTitle">عنوان القسم</label>
+                  <input class="w7-input" id="fPromisesTitle" type="text">
+                </div>
+                <div class="w7-list" id="promisesEditorList"></div>
+              </div>
+            </section>
+
+            <!-- TAB 5: MESSAGES -->
+            <section class="win7-panel" id="panel-messages">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الرسائل</span>
+                  <div class="w7-row-actions">
+                    <label class="w7-check"><input id="fMessagesEnabled" type="checkbox"><span>تفعيل</span></label>
+                    <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddMessage" type="button">إضافة</button>
+                  </div>
+                </div>
+                <div class="w7-grid" style="margin-bottom: 12px;">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fMessagesTitle">عنوان القسم</label>
+                    <input class="w7-input" id="fMessagesTitle" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fMessagesSubtitle">العنوان الفرعي</label>
+                    <input class="w7-input" id="fMessagesSubtitle" type="text">
+                  </div>
+                </div>
+                <div class="w7-list" id="messagesEditorList"></div>
+              </div>
+            </section>
+
+            <!-- TAB 6: PHOTOS -->
+            <section class="win7-panel" id="panel-photos">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الصور</span>
+                  <div class="w7-row-actions">
+                    <label class="w7-check"><input id="fPhotosEnabled" type="checkbox"><span>تفعيل</span></label>
+                    <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddPhoto" type="button">إضافة صورة</button>
+                  </div>
+                </div>
+                <div class="w7-field" style="margin-bottom: 12px;">
+                  <label class="w7-label" for="fPhotosTitle">عنوان القسم</label>
+                  <input class="w7-input" id="fPhotosTitle" type="text">
+                </div>
+                <div class="w7-photos-grid" id="photosAdminGrid"></div>
+              </div>
+            </section>
+
+            <!-- TAB 7: FINAL LETTER -->
+            <section class="win7-panel" id="panel-letter">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الختام</span>
+                  <label class="w7-check"><input id="fFinaleEnabled" type="checkbox"><span>تفعيل</span></label>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fFinaleTitle">العنوان</label>
+                    <input class="w7-input" id="fFinaleTitle" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fFinaleBtn">نص الزر</label>
+                    <input class="w7-input" id="fFinaleBtn" type="text">
+                  </div>
+                  <div class="w7-field w7-span-2">
+                    <label class="w7-label" for="fFinaleTeaser">النص الفرعي</label>
+                    <input class="w7-input" id="fFinaleTeaser" type="text">
+                  </div>
+                </div>
+              </div>
+
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الرسالة النهائية</span>
+                  <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddPara" type="button">إضافة فقرة</button>
+                </div>
+                <div class="w7-grid" style="margin-bottom: 12px;">
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLetterBadge">الشارة</label>
+                    <input class="w7-input" id="fLetterBadge" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLetterHeading">العنوان</label>
+                    <input class="w7-input" id="fLetterHeading" type="text">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLetterSign">التوقيع</label>
+                    <input class="w7-input" id="fLetterSign" type="text" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fLetterBack">زر الرجوع</label>
+                    <input class="w7-input" id="fLetterBack" type="text">
+                  </div>
+                </div>
+                <div class="w7-list" id="letterParasList"></div>
+              </div>
+            </section>
+
+            <!-- TAB 8: COLORS -->
+            <section class="win7-panel" id="panel-colors">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الألوان</span>
+                  <button class="w7-btn w7-btn--sm" id="btnResetColors" type="button">استعادة</button>
+                </div>
+                <div class="w7-presets" id="colorPresetsBar"></div>
+                <div class="w7-color-grid" id="colorPickersGrid"></div>
+                <div class="w7-color-preview" id="colorLivePreview">
+                  <div>
+                    <strong id="previewHeading" style="font-size: 15px;">MOHAMED &amp; ROMIA</strong>
+                    <div id="previewSub" style="font-size: 12px; margin-top: 2px;">معاينة الألوان</div>
+                  </div>
+                  <span id="previewBtn" style="padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #FFFFFF;">2027</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 9: MEDIA (Music + Hero Video + Optional Videos) -->
+            <section class="win7-panel" id="panel-media">
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الموسيقى</span>
+                  <label class="w7-check"><input id="fMusicEnabled" type="checkbox"><span>تفعيل</span></label>
+                </div>
+                <div class="w7-grid">
+                  <div class="w7-field w7-span-2">
+                    <label class="w7-label" for="fMusicUrl">رابط الأغنية</label>
+                    <input class="w7-input" id="fMusicUrl" type="url" dir="ltr">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fMusicVol">مستوى الصوت</label>
+                    <input class="w7-input" id="fMusicVol" type="range" min="0.1" max="1" step="0.05">
+                  </div>
+                  <div class="w7-field">
+                    <label class="w7-label" for="fHeroVideoUrl">فيديو الخلفية</label>
+                    <input class="w7-input" id="fHeroVideoUrl" type="url" dir="ltr">
+                  </div>
+                </div>
+              </div>
+
+              <div class="w7-group">
+                <div class="w7-group-head">
+                  <span class="w7-group-title">الفيديوهات</span>
+                  <div class="w7-row-actions">
+                    <label class="w7-check"><input id="fVideosEnabled" type="checkbox"><span>تفعيل</span></label>
+                    <button class="w7-btn w7-btn--primary w7-btn--sm" id="btnAddVideo" type="button">إضافة</button>
+                  </div>
+                </div>
+                <div class="w7-field" style="margin-bottom: 10px;">
+                  <label class="w7-label" for="fVideosTitle">عنوان القسم</label>
+                  <input class="w7-input" id="fVideosTitle" type="text">
+                </div>
+                <div class="w7-list" id="videosEditorList"></div>
+              </div>
+            </section>
+          </main>
+        </div>
+
+        <!-- Status Bar -->
+        <footer class="win7-statusbar">
+          <div class="w7-status-left">
+            <span class="w7-dot is-busy" id="statusDot"></span>
+            <span id="statusText">جاري التحميل...</span>
+          </div>
+          <div id="statusMeta"></div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows 7 Aero Taskbar -->
+  <div class="win7-taskbar">
+    <div class="w7-tb-start-wrap">
+      <button class="w7-start-orb" id="btnStartOrb" type="button" title="لوحة التحكم" aria-label="ابدأ">
+        <span class="w7-orb-flag"><span></span><span></span><span></span><span></span></span>
+      </button>
+      <button class="w7-tb-pill" id="btnTaskbarWin" type="button" style="cursor:pointer;">
+        <span>لوحة التحكم</span>
+      </button>
+    </div>
+    <div class="w7-tray">
+      <span id="trayClock" dir="ltr">--:--</span>
+    </div>
+  </div>
+
+  <!-- Photo Add/Edit Dialog -->
+  <div class="w7-modal-backdrop" id="photoModal" hidden role="dialog" aria-modal="true">
+    <div class="w7-dialog">
+      <div class="win7-titlebar">
+        <span class="win7-title-text" id="photoModalTitle">إضافة صورة</span>
+        <div class="win7-captions">
+          <button class="win7-cap-btn win7-cap-btn--close" id="btnPhotoModalClose" type="button" aria-label="إغلاق">×</button>
+        </div>
+      </div>
+      <div class="w7-dialog-body">
+        <div class="w7-dialog-content">
+          <img class="w7-upload-preview" id="photoPreviewImg" alt="" hidden>
+          <div class="w7-field">
+            <label class="w7-label" for="photoFileInput">ملف الصورة</label>
+            <input class="w7-input" id="photoFileInput" type="file" accept="image/*">
+          </div>
+          <div class="w7-field">
+            <label class="w7-label" for="photoUrlInput">أو رابط الصورة</label>
+            <input class="w7-input" id="photoUrlInput" type="url" dir="ltr">
+          </div>
+          <div class="w7-field">
+            <label class="w7-label" for="photoCaptionInput">التعليق</label>
+            <input class="w7-input" id="photoCaptionInput" type="text">
+          </div>
+        </div>
+        <div class="w7-dialog-footer">
+          <button class="w7-btn" id="btnPhotoCancel" type="button">إلغاء</button>
+          <button class="w7-btn w7-btn--primary" id="btnPhotoSave" type="button">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Dialog -->
+  <div class="w7-modal-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true">
+    <div class="w7-dialog" style="width: min(340px, 100%);">
+      <div class="win7-titlebar">
+        <span class="win7-title-text">تأكيد الحذف</span>
+        <div class="win7-captions">
+          <button class="win7-cap-btn win7-cap-btn--close" id="btnConfirmClose" type="button" aria-label="إغلاق">×</button>
+        </div>
+      </div>
+      <div class="w7-dialog-body">
+        <div class="w7-dialog-content">
+          <p id="confirmMessage" style="font-weight: 600;">حذف هذا العنصر؟</p>
+        </div>
+        <div class="w7-dialog-footer">
+          <button class="w7-btn" id="btnConfirmCancel" type="button">إلغاء</button>
+          <button class="w7-btn w7-btn--danger" id="btnConfirmOk" type="button">حذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win7 Toast -->
+  <div class="w7-toast" id="w7Toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import {
+      THEME_PRESETS,
+      mergeConfig,
+      subscribeConfig,
+      subscribePhotos,
+      saveConfig,
+      savePhotoItem,
+      deletePhotoItem,
+      reorderPhotos,
+      compressImageFile
+    } from "./firebase-data.js";
+
+    const TAB_LABELS = {
+      general: "عام",
+      intro: "الافتتاحية",
+      dates: "التواريخ",
+      promises: "الوعود",
+      messages: "الرسائل",
+      photos: "الصور",
+      letter: "الرسالة النهائية",
+      colors: "الألوان",
+      media: "الميديا"
+    };
+
+    const COLOR_FIELDS = [
+      { key: "pinkBg1", label: "خلفية 1" },
+      { key: "pinkBg2", label: "خلفية 2" },
+      { key: "pinkBg3", label: "خلفية 3" },
+      { key: "pinkAccent", label: "اللون الأساسي" },
+      { key: "pinkAccentDeep", label: "اللون الغامق" },
+      { key: "pinkInk", label: "لون النص" },
+      { key: "pinkMuted", label: "النص الثانوي" },
+      { key: "navyDeep", label: "خلفية البداية" },
+      { key: "goldLight", label: "ذهبي فاتح" },
+      { key: "gold", label: "ذهبي" },
+      { key: "goldDeep", label: "ذهبي غامق" }
+    ];
+
+    let state = {
+      loaded: false,
+      activeTab: "general",
+      cfg: mergeConfig(null),
+      photos: [],
+      editingPhotoId: null,
+      pendingPhotoUrl: ""
+    };
+
+    const desktop = document.getElementById("win7Desktop");
+    const adminSkeleton = document.getElementById("adminSkeleton");
+    const crumbCurrent = document.getElementById("crumbCurrent");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const statusMeta = document.getElementById("statusMeta");
+    const w7Toast = document.getElementById("w7Toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      w7Toast.textContent = msg;
+      w7Toast.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => w7Toast.classList.remove("is-show"), 2200);
+    }
+
+    function setStatus(text, mode = "ok") {
+      statusText.textContent = text;
+      statusDot.classList.remove("is-busy", "is-err");
+      if (mode === "busy") statusDot.classList.add("is-busy");
+      if (mode === "err") statusDot.classList.add("is-err");
+    }
+
+    function updateTrayClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("trayClock").textContent = `${hh}:${mm}`;
+    }
+    updateTrayClock();
+    setInterval(updateTrayClock, 15000);
+
+    // Window Maximize & Minimize Toggles
+    const winEl = document.querySelector(".win7-window");
+    document.getElementById("btnWinMax").addEventListener("click", () => {
+      desktop.classList.toggle("is-max");
+    });
+    document.getElementById("btnWinMin").addEventListener("click", () => {
+      winEl.classList.add("is-min");
+    });
+    document.getElementById("btnTaskbarWin").addEventListener("click", () => {
+      winEl.classList.toggle("is-min");
+    });
+    document.getElementById("btnStartOrb").addEventListener("click", () => {
+      winEl.classList.remove("is-min");
+    });
+
+    // Tab Navigation
+    function selectTab(tab) {
+      state.activeTab = tab;
+      crumbCurrent.textContent = TAB_LABELS[tab] || tab;
+      document.querySelectorAll(".win7-nav-item").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tab === tab);
+      });
+      if (state.loaded) {
+        document.querySelectorAll(".win7-panel").forEach((panel) => {
+          panel.classList.toggle("is-active", panel.id === "panel-" + tab);
+        });
+      }
+    }
+
+    document.querySelectorAll(".win7-nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => selectTab(btn.dataset.tab));
+    });
+
+    /* ======================================================================
+       POPULATE FORM FIELDS FROM STATE
+       ====================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    function populateForm(cfg) {
+      $("fPageTitle").value = cfg.meta.pageTitle || "";
+      $("fHeroYear").value = cfg.hero.year || "";
+      $("fHeroBtn").value = cfg.hero.buttonText || "";
+      $("fName1").value = cfg.hero.name1 || "";
+      $("fName2").value = cfg.hero.name2 || "";
+      $("fSep").value = cfg.hero.separator || "&";
+      $("fHeroLine").value = cfg.hero.loveLine || "";
+
+      $("fCounterEnabled").checked = cfg.counter.enabled !== false;
+      $("fCounterTitle").value = cfg.counter.title || "";
+      $("fCounterBadge").value = cfg.counter.badgeText || "";
+      $("fStartYear").value = cfg.counter.year ?? 2026;
+      $("fStartMonth").value = cfg.counter.month ?? 5;
+      $("fStartDay").value = cfg.counter.day ?? 21;
+
+      $("fLockEnabled").checked = Boolean(cfg.lock.enabled);
+      $("fLockPassword").value = cfg.lock.password || "";
+      $("fLockBadge").value = cfg.lock.badge || "";
+      $("fLockTitle").value = cfg.lock.title || "";
+      $("fLockSubtitle").value = cfg.lock.subtitle || "";
+      $("fLockBtn").value = cfg.lock.buttonText || "";
+      $("fLockErr").value = cfg.lock.errorWrong || "";
+
+      $("fSearchEnabled").checked = cfg.search.enabled !== false;
+      $("fSearchSentence").value = cfg.search.sentence || "";
+      $("fSearchFound").value = cfg.search.foundText || "";
+      $("fWord1").value = cfg.search.word1 || "";
+      $("fWordName").value = cfg.search.nameWord || "";
+      $("fWord2").value = cfg.search.word2 || "";
+
+      $("fDatesEnabled").checked = cfg.sections.datesEnabled !== false;
+      $("fDatesTitle").value = cfg.sections.datesTitle || "";
+      renderDatesEditor();
+
+      $("fPromisesEnabled").checked = cfg.sections.promisesEnabled !== false;
+      $("fPromisesTitle").value = cfg.sections.promisesTitle || "";
+      renderStringsEditor("promisesEditorList", state.cfg.promises, "الوعد");
+
+      $("fMessagesEnabled").checked = cfg.sections.messagesEnabled !== false;
+      $("fMessagesTitle").value = cfg.sections.messagesTitle || "";
+      $("fMessagesSubtitle").value = cfg.sections.messagesSubtitle || "";
+      renderStringsEditor("messagesEditorList", state.cfg.messages, "الرسالة");
+
+      $("fPhotosEnabled").checked = cfg.sections.photosEnabled !== false;
+      $("fPhotosTitle").value = cfg.sections.photosTitle || "";
+
+      $("fFinaleEnabled").checked = cfg.sections.finaleEnabled !== false;
+      $("fFinaleTitle").value = cfg.sections.finaleTitle || "";
+      $("fFinaleBtn").value = cfg.sections.finaleButtonText || "";
+      $("fFinaleTeaser").value = cfg.sections.finaleTeaser || "";
+
+      $("fLetterBadge").value = cfg.finalLetter.badge || "";
+      $("fLetterHeading").value = cfg.finalLetter.heading || "";
+      $("fLetterSign").value = cfg.finalLetter.signature || "";
+      $("fLetterBack").value = cfg.finalLetter.backText || "رجوع";
+      renderStringsEditor("letterParasList", state.cfg.finalLetter.paragraphs, "الفقرة");
+
+      $("fMusicEnabled").checked = cfg.music.enabled !== false;
+      $("fMusicUrl").value = cfg.music.url || "";
+      $("fMusicVol").value = cfg.music.volume ?? 0.72;
+      $("fHeroVideoUrl").value = cfg.hero.videoUrl || "";
+
+      $("fVideosEnabled").checked = cfg.sections.videosEnabled !== false;
+      $("fVideosTitle").value = cfg.sections.videosTitle || "";
+      renderVideosEditor();
+
+      renderColorEditors();
+    }
+
+    function collectFormIntoState() {
+      const c = state.cfg;
+      c.meta.pageTitle = $("fPageTitle").value.trim();
+      c.meta.themeColor = c.theme.pinkBg2 || "#FCE4EC";
+      c.hero.year = $("fHeroYear").value.trim();
+      c.hero.buttonText = $("fHeroBtn").value.trim();
+      c.hero.name1 = $("fName1").value.trim();
+      c.hero.name2 = $("fName2").value.trim();
+      c.hero.separator = $("fSep").value.trim() || "&";
+      c.hero.loveLine = $("fHeroLine").value.trim();
+      c.hero.videoUrl = $("fHeroVideoUrl").value.trim();
+
+      c.counter.enabled = $("fCounterEnabled").checked;
+      c.counter.title = $("fCounterTitle").value.trim();
+      c.counter.badgeText = $("fCounterBadge").value.trim();
+      c.counter.year = parseInt($("fStartYear").value, 10) || 2026;
+      c.counter.month = Math.min(12, Math.max(1, parseInt($("fStartMonth").value, 10) || 1));
+      c.counter.day = Math.min(31, Math.max(1, parseInt($("fStartDay").value, 10) || 1));
+
+      c.lock.enabled = $("fLockEnabled").checked;
+      c.lock.password = $("fLockPassword").value.trim();
+      c.lock.badge = $("fLockBadge").value.trim();
+      c.lock.title = $("fLockTitle").value.trim();
+      c.lock.subtitle = $("fLockSubtitle").value.trim();
+      c.lock.buttonText = $("fLockBtn").value.trim();
+      c.lock.errorWrong = $("fLockErr").value.trim();
+
+      c.search.enabled = $("fSearchEnabled").checked;
+      c.search.sentence = $("fSearchSentence").value.trim();
+      c.search.foundText = $("fSearchFound").value.trim();
+      c.search.word1 = $("fWord1").value.trim();
+      c.search.nameWord = $("fWordName").value.trim();
+      c.search.word2 = $("fWord2").value.trim();
+
+      c.sections.datesEnabled = $("fDatesEnabled").checked;
+      c.sections.datesTitle = $("fDatesTitle").value.trim();
+      c.sections.promisesEnabled = $("fPromisesEnabled").checked;
+      c.sections.promisesTitle = $("fPromisesTitle").value.trim();
+      c.sections.messagesEnabled = $("fMessagesEnabled").checked;
+      c.sections.messagesTitle = $("fMessagesTitle").value.trim();
+      c.sections.messagesSubtitle = $("fMessagesSubtitle").value.trim();
+      c.sections.photosEnabled = $("fPhotosEnabled").checked;
+      c.sections.photosTitle = $("fPhotosTitle").value.trim();
+      c.sections.videosEnabled = $("fVideosEnabled").checked;
+      c.sections.videosTitle = $("fVideosTitle").value.trim();
+      c.sections.finaleEnabled = $("fFinaleEnabled").checked;
+      c.sections.finaleTitle = $("fFinaleTitle").value.trim();
+      c.sections.finaleButtonText = $("fFinaleBtn").value.trim();
+      c.sections.finaleTeaser = $("fFinaleTeaser").value.trim();
+
+      c.finalLetter.badge = $("fLetterBadge").value.trim();
+      c.finalLetter.heading = $("fLetterHeading").value.trim();
+      c.finalLetter.signature = $("fLetterSign").value.trim();
+      c.finalLetter.backText = $("fLetterBack").value.trim() || "رجوع";
+
+      c.music.enabled = $("fMusicEnabled").checked;
+      c.music.url = $("fMusicUrl").value.trim();
+      c.music.volume = parseFloat($("fMusicVol").value) || 0.72;
+
+      return c;
+    }
+
+    /* ======================================================================
+       DYNAMIC LIST EDITORS (Dates, Promises, Messages, Paragraphs, Videos)
+       ====================================================================== */
+    function moveItem(arr, from, to) {
+      if (to < 0 || to >= arr.length) return;
+      const [item] = arr.splice(from, 1);
+      arr.splice(to, 0, item);
+    }
+
+    function renderDatesEditor() {
+      const wrap = $("datesEditorList");
+      wrap.textContent = "";
+      state.cfg.importantDates.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "w7-row-card";
+        card.innerHTML = `
+          <div class="w7-row-top">
+            <span class="w7-row-index">تاريخ ${idx + 1}</span>
+            <div class="w7-row-actions">
+              <button class="w7-btn w7-btn--sm" data-act="up" type="button">▲</button>
+              <button class="w7-btn w7-btn--sm" data-act="down" type="button">▼</button>
+              <button class="w7-btn w7-btn--danger w7-btn--sm" data-act="del" type="button">حذف</button>
+            </div>
+          </div>
+          <div class="w7-grid">
+            <div class="w7-field">
+              <label class="w7-label">العنوان</label>
+              <input class="w7-input" data-k="title" type="text">
+            </div>
+            <div class="w7-field">
+              <label class="w7-label">التاريخ</label>
+              <input class="w7-input" data-k="date" type="text" dir="ltr">
+            </div>
+            <div class="w7-field w7-span-2">
+              <label class="w7-label">الوصف</label>
+              <input class="w7-input" data-k="description" type="text">
+            </div>
+          </div>
+        `;
+        card.querySelector('[data-k="title"]').value = item.title || "";
+        card.querySelector('[data-k="date"]').value = item.date || "";
+        card.querySelector('[data-k="description"]').value = item.description || "";
+        card.querySelectorAll("[data-k]").forEach((inp) => {
+          inp.addEventListener("input", () => { item[inp.dataset.k] = inp.value; });
+        });
+        card.querySelector('[data-act="up"]').addEventListener("click", () => { moveItem(state.cfg.importantDates, idx, idx - 1); renderDatesEditor(); });
+        card.querySelector('[data-act="down"]').addEventListener("click", () => { moveItem(state.cfg.importantDates, idx, idx + 1); renderDatesEditor(); });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          askConfirm("حذف هذا التاريخ؟", () => { state.cfg.importantDates.splice(idx, 1); renderDatesEditor(); });
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderStringsEditor(containerId, arr, labelPrefix) {
+      const wrap = $(containerId);
+      wrap.textContent = "";
+      arr.forEach((val, idx) => {
+        const card = document.createElement("div");
+        card.className = "w7-row-card";
+        card.innerHTML = `
+          <div class="w7-row-top">
+            <span class="w7-row-index">${labelPrefix} ${idx + 1}</span>
+            <div class="w7-row-actions">
+              <button class="w7-btn w7-btn--sm" data-act="up" type="button">▲</button>
+              <button class="w7-btn w7-btn--sm" data-act="down" type="button">▼</button>
+              <button class="w7-btn w7-btn--danger w7-btn--sm" data-act="del" type="button">حذف</button>
+            </div>
+          </div>
+          <textarea class="w7-textarea"></textarea>
+        `;
+        const ta = card.querySelector("textarea");
+        ta.value = val || "";
+        ta.addEventListener("input", () => { arr[idx] = ta.value; });
+        card.querySelector('[data-act="up"]').addEventListener("click", () => { moveItem(arr, idx, idx - 1); renderStringsEditor(containerId, arr, labelPrefix); });
+        card.querySelector('[data-act="down"]').addEventListener("click", () => { moveItem(arr, idx, idx + 1); renderStringsEditor(containerId, arr, labelPrefix); });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          askConfirm("حذف هذا العنصر؟", () => { arr.splice(idx, 1); renderStringsEditor(containerId, arr, labelPrefix); });
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderVideosEditor() {
+      const wrap = $("videosEditorList");
+      wrap.textContent = "";
+      state.cfg.videos.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "w7-row-card";
+        card.innerHTML = `
+          <div class="w7-row-top">
+            <span class="w7-row-index">فيديو ${idx + 1}</span>
+            <div class="w7-row-actions">
+              <button class="w7-btn w7-btn--danger w7-btn--sm" data-act="del" type="button">حذف</button>
+            </div>
+          </div>
+          <div class="w7-field">
+            <label class="w7-label">رابط الفيديو</label>
+            <input class="w7-input" type="url" dir="ltr">
+          </div>
+        `;
+        const inp = card.querySelector("input");
+        inp.value = item.url || "";
+        inp.addEventListener("input", () => { item.url = inp.value; });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          askConfirm("حذف هذا الفيديو؟", () => { state.cfg.videos.splice(idx, 1); renderVideosEditor(); });
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    $("btnAddDate").addEventListener("click", () => {
+      state.cfg.importantDates.push({ title: "", date: "", description: "" });
+      renderDatesEditor();
+    });
+    $("btnAddPromise").addEventListener("click", () => {
+      state.cfg.promises.push("");
+      renderStringsEditor("promisesEditorList", state.cfg.promises, "الوعد");
+    });
+    $("btnAddMessage").addEventListener("click", () => {
+      state.cfg.messages.push("");
+      renderStringsEditor("messagesEditorList", state.cfg.messages, "الرسالة");
+    });
+    $("btnAddPara").addEventListener("click", () => {
+      state.cfg.finalLetter.paragraphs.push("");
+      renderStringsEditor("letterParasList", state.cfg.finalLetter.paragraphs, "الفقرة");
+    });
+    $("btnAddVideo").addEventListener("click", () => {
+      state.cfg.videos.push({ url: "" });
+      renderVideosEditor();
+    });
+
+    /* ======================================================================
+       COLORS STUDIO (Presets + Pickers + Live Mini Preview)
+       ====================================================================== */
+    function updateColorPreview() {
+      const t = state.cfg.theme;
+      const box = $("colorLivePreview");
+      box.style.background = `linear-gradient(135deg, ${t.pinkBg1}, ${t.pinkBg2}, ${t.pinkBg3})`;
+      $("previewHeading").style.color = t.pinkInk;
+      $("previewSub").style.color = t.pinkMuted;
+      $("previewBtn").style.background = `linear-gradient(135deg, ${t.pinkAccent}, ${t.pinkAccentDeep})`;
+    }
+
+    function renderColorEditors() {
+      const presetBar = $("colorPresetsBar");
+      presetBar.textContent = "";
+      Object.entries(THEME_PRESETS).forEach(([key, preset]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w7-btn w7-btn--sm";
+        btn.innerHTML = `<span class="w7-preset-dot" style="background:${preset.pinkAccentDeep}"></span><span>${preset.label}</span>`;
+        btn.addEventListener("click", () => {
+          state.cfg.theme = { ...preset };
+          delete state.cfg.theme.label;
+          renderColorEditors();
+        });
+        presetBar.appendChild(btn);
+      });
+
+      const grid = $("colorPickersGrid");
+      grid.textContent = "";
+      COLOR_FIELDS.forEach((f) => {
+        const val = state.cfg.theme[f.key] || "#FCE4EC";
+        const item = document.createElement("div");
+        item.className = "w7-color-item";
+        item.innerHTML = `
+          <label class="w7-label">${f.label}</label>
+          <div class="w7-color-row">
+            <input class="w7-color-picker" type="color" value="${val}">
+            <input class="w7-input" type="text" dir="ltr" value="${val}">
+          </div>
+        `;
+        const picker = item.querySelector(".w7-color-picker");
+        const hexInp = item.querySelector(".w7-input");
+        picker.addEventListener("input", () => {
+          state.cfg.theme[f.key] = picker.value;
+          hexInp.value = picker.value.toUpperCase();
+          updateColorPreview();
+        });
+        hexInp.addEventListener("input", () => {
+          const v = hexInp.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+            state.cfg.theme[f.key] = v;
+            picker.value = v;
+            updateColorPreview();
+          }
+        });
+        grid.appendChild(item);
+      });
+      updateColorPreview();
+    }
+
+    $("btnResetColors").addEventListener("click", () => {
+      state.cfg.theme = { ...THEME_PRESETS.pink };
+      delete state.cfg.theme.label;
+      renderColorEditors();
+    });
+
+    /* ======================================================================
+       PHOTOS CRUD (Add, Upload+Compress, Edit, Delete, Reorder)
+       ====================================================================== */
+    function renderPhotosAdmin() {
+      const grid = $("photosAdminGrid");
+      grid.textContent = "";
+      statusMeta.textContent = `الصور: ${state.photos.length}`;
+
+      state.photos.forEach((photo, idx) => {
+        const card = document.createElement("article");
+        card.className = "w7-photo-card";
+        card.innerHTML = `
+          <div class="w7-photo-thumb"><img alt=""></div>
+          <div class="w7-photo-caption"></div>
+          <div class="w7-photo-bar">
+            <div class="w7-row-actions">
+              <button class="w7-btn w7-btn--sm" data-act="edit" type="button">تعديل</button>
+              <button class="w7-btn w7-btn--danger w7-btn--sm" data-act="del" type="button">حذف</button>
+            </div>
+            <div class="w7-row-actions">
+              <button class="w7-btn w7-btn--sm" data-act="up" type="button" ${idx === 0 ? "disabled" : ""}>▲</button>
+              <button class="w7-btn w7-btn--sm" data-act="down" type="button" ${idx === state.photos.length - 1 ? "disabled" : ""}>▼</button>
+            </div>
+          </div>
+        `;
+        card.querySelector("img").src = photo.url;
+        card.querySelector(".w7-photo-caption").textContent = photo.caption || "";
+
+        card.querySelector('[data-act="edit"]').addEventListener("click", () => openPhotoModal(photo));
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          askConfirm("حذف هذه الصورة؟", async () => {
+            try {
+              setStatus("جاري الحذف...", "busy");
+              await deletePhotoItem(photo.id);
+              setStatus("متصل");
+              showToast("تم الحذف");
+            } catch (_) {
+              setStatus("خطأ", "err");
+              showToast("فشل الحذف");
+            }
+          });
+        });
+        card.querySelector('[data-act="up"]').addEventListener("click", () => swapPhotosOrder(idx, idx - 1));
+        card.querySelector('[data-act="down"]').addEventListener("click", () => swapPhotosOrder(idx, idx + 1));
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function swapPhotosOrder(i, j) {
+      if (j < 0 || j >= state.photos.length) return;
+      const ids = state.photos.map((p) => p.id);
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      try {
+        setStatus("جاري الترتيب...", "busy");
+        await reorderPhotos(ids);
+        setStatus("متصل");
+        showToast("تم الترتيب");
+      } catch (_) {
+        setStatus("خطأ", "err");
+      }
+    }
+
+    // Photo Modal
+    const photoModal = $("photoModal");
+    const photoPreviewImg = $("photoPreviewImg");
+    const photoFileInput = $("photoFileInput");
+    const photoUrlInput = $("photoUrlInput");
+    const photoCaptionInput = $("photoCaptionInput");
+    const btnPhotoSave = $("btnPhotoSave");
+
+    function openPhotoModal(existing = null) {
+      state.editingPhotoId = existing ? existing.id : null;
+      state.pendingPhotoUrl = existing ? existing.url : "";
+      $("photoModalTitle").textContent = existing ? "تعديل صورة" : "إضافة صورة";
+      photoFileInput.value = "";
+      photoUrlInput.value = existing && existing.url.startsWith("http") ? existing.url : "";
+      photoCaptionInput.value = existing ? existing.caption || "" : "";
+      if (state.pendingPhotoUrl) {
+        photoPreviewImg.src = state.pendingPhotoUrl;
+        photoPreviewImg.hidden = false;
+      } else {
+        photoPreviewImg.hidden = true;
+      }
+      photoModal.hidden = false;
+    }
+
+    function closePhotoModal() {
+      photoModal.hidden = true;
+      state.editingPhotoId = null;
+      state.pendingPhotoUrl = "";
+    }
+
+    $("btnAddPhoto").addEventListener("click", () => openPhotoModal(null));
+    $("btnPhotoModalClose").addEventListener("click", closePhotoModal);
+    $("btnPhotoCancel").addEventListener("click", closePhotoModal);
+
+    photoFileInput.addEventListener("change", async () => {
+      const file = photoFileInput.files && photoFileInput.files[0];
+      if (!file) return;
+      try {
+        btnPhotoSave.disabled = true;
+        setStatus("جاري معالجة الصورة...", "busy");
+        const dataUrl = await compressImageFile(file, 1080, 0.82);
+        state.pendingPhotoUrl = dataUrl;
+        photoUrlInput.value = "";
+        photoPreviewImg.src = dataUrl;
+        photoPreviewImg.hidden = false;
+        setStatus("متصل");
+      } catch (_) {
+        showToast("ملف غير صالح");
+        setStatus("خطأ", "err");
+      } finally {
+        btnPhotoSave.disabled = false;
+      }
+    });
+
+    photoUrlInput.addEventListener("input", () => {
+      const u = photoUrlInput.value.trim();
+      if (u) {
+        state.pendingPhotoUrl = u;
+        photoPreviewImg.src = u;
+        photoPreviewImg.hidden = false;
+      }
+    });
+
+    btnPhotoSave.addEventListener("click", async () => {
+      const url = (state.pendingPhotoUrl || photoUrlInput.value || "").trim();
+      if (!url) {
+        showToast("اختر صورة أولاً");
+        return;
+      }
+      const existing = state.editingPhotoId ? state.photos.find((p) => p.id === state.editingPhotoId) : null;
+      const order = existing ? existing.order : state.photos.length;
+      try {
+        btnPhotoSave.disabled = true;
+        setStatus("جاري الحفظ...", "busy");
+        await savePhotoItem({
+          id: state.editingPhotoId || undefined,
+          order,
+          url,
+          caption: photoCaptionInput.value.trim()
+        });
+        setStatus("متصل");
+        showToast(state.editingPhotoId ? "تم التعديل" : "تمت الإضافة");
+        closePhotoModal();
+      } catch (_) {
+        setStatus("خطأ", "err");
+        showToast("فشل الحفظ");
+      } finally {
+        btnPhotoSave.disabled = false;
+      }
+    });
+
+    /* ======================================================================
+       CONFIRM DELETE DIALOG
+       ====================================================================== */
+    const confirmModal = $("confirmModal");
+    let confirmCallback = null;
+
+    function askConfirm(text, onOk) {
+      $("confirmMessage").textContent = text;
+      confirmCallback = onOk;
+      confirmModal.hidden = false;
+    }
+
+    function closeConfirm() {
+      confirmModal.hidden = true;
+      confirmCallback = null;
+    }
+
+    $("btnConfirmClose").addEventListener("click", closeConfirm);
+    $("btnConfirmCancel").addEventListener("click", closeConfirm);
+    $("btnConfirmOk").addEventListener("click", () => {
+      const fn = confirmCallback;
+      closeConfirm();
+      if (typeof fn === "function") fn();
+    });
+
+    /* ======================================================================
+       SAVE ALL CONFIG TO FIREBASE
+       ====================================================================== */
+    const btnSaveAll = $("btnSaveAll");
+    btnSaveAll.addEventListener("click", async () => {
+      try {
+        btnSaveAll.disabled = true;
+        setStatus("جاري الحفظ...", "busy");
+        const payload = collectFormIntoState();
+        await saveConfig(payload);
+        setStatus("متصل");
+        showToast("تم الحفظ");
+      } catch (_) {
+        setStatus("خطأ في الحفظ", "err");
+        showToast("فشل الحفظ");
+      } finally {
+        btnSaveAll.disabled = false;
+      }
+    });
+
+    $("btnReload").addEventListener("click", () => window.location.reload());
+
+    /* ======================================================================
+       FIREBASE REALTIME SUBSCRIPTIONS
+       ====================================================================== */
+    let initialConfigLoaded = false;
+
+    subscribeConfig(
+      (cfg) => {
+        state.cfg = cfg;
+        if (!initialConfigLoaded) {
+          initialConfigLoaded = true;
+          state.loaded = true;
+          adminSkeleton.hidden = true;
+          selectTab(state.activeTab);
+          populateForm(cfg);
+          setStatus("متصل");
+        }
+      },
+      () => {
+        setStatus("خطأ في الاتصال", "err");
+        showToast("فشل الاتصال بقاعدة البيانات");
+      }
+    );
+
+    subscribePhotos(
+      (photos) => {
+        state.photos = photos;
+        renderPhotosAdmin();
+      },
+      () => {
+        setStatus("خطأ في تحميل الصور", "err");
+      }
+    );
+  </script>
+</body>
+</html>
